@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import NextLink from "next/link";
 import { Loader2Icon } from "lucide-react";
 import { HIGHLIGHT_COLORS } from "zreader";
+import { ScratchpadMath } from "zreader/math/katex";
 import { ReaderProvider, type LinkComponent } from "zreader/react";
+import { ScratchpadSandbox } from "zreader/sandbox/browser";
 import { createIndexedDBAdapter } from "@/lib/client/idb-adapter";
 import { listBooks, type StoredBook } from "@/lib/client/db";
 import { LibraryProvider, useBookLibrary } from "@/lib/client/library";
@@ -54,7 +56,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
 
 function Reader({ adapter, children }: { adapter: Adapter; children: ReactNode }) {
   const { books } = useBookLibrary();
-  // Every zreader reader feature, switched on.
+  // Reader options, with every highlight colour, pad scope and theme switched on.
   const overrides = useMemo(
     () => ({
       basePath: "/books",
@@ -68,6 +70,10 @@ function Reader({ adapter, children }: { adapter: Adapter; children: ReactNode }
   );
   return (
     <ReaderProvider books={books} adapter={adapter} overrides={overrides} Link={Link} onStorageError={(e) => console.error(e)}>
+      {/* Turns on runnable Python and JavaScript in scratchpads. */}
+      <ScratchpadSandbox />
+      {/* Renders $…$ and $$…$$ in scratchpads with KaTeX, loaded on the first formula. */}
+      <ScratchpadMath />
       {children}
     </ReaderProvider>
   );

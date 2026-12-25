@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { BookShelf } from "zreader/react";
-import { requestPersistentStorage } from "zreader";
+import { BookShelf, useBlobStore, useReaderStore } from "zreader/react";
+import { collectGarbage, referencedBlobs, requestPersistentStorage } from "zreader";
 import {
   BookOpenIcon,
   BotIcon,
@@ -172,6 +172,8 @@ export function LibraryPage() {
 
 function BookRow({ entry }: { entry: LibraryEntry }) {
   const { removeLocal, publish, unpublish, catalogue } = useBookLibrary();
+  const store = useReaderStore();
+  const blobs = useBlobStore();
   const [busy, setBusy] = useState<string | null>(null);
   const [askKey, setAskKey] = useState<null | (() => Promise<void>)>(null);
   const { local, published, meta } = entry;
@@ -273,6 +275,8 @@ function BookRow({ entry }: { entry: LibraryEntry }) {
                 <AlertDialogAction
                   onClick={async () => {
                     await removeLocal(entry.id);
+                    // images pasted into the deleted notes and pads live in zreader's own database
+                    await collectGarbage(blobs, referencedBlobs(store), { graceMs: 0 });
                     toast.success(`Deleted "${meta.title}" from this browser`);
                   }}
                 >

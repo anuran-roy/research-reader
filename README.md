@@ -3,10 +3,10 @@
 Upload a PDF, read it as chapters, and publish it so AI agents can read it too.
 
 - **Parsing is local.** pdf.js runs in the browser. Chapters come from the PDF's outline (its table of contents), cut where each chapter actually starts, with sections as headings. No usable outline means the whole PDF is one chapter. No LLM calls anywhere.
-- **Your data is local.** Books, chapters, the original PDF, highlights, notes, bookmarks, scratchpads and progress live in IndexedDB.
+- **Your data is local.** Books, chapters, the original PDF, highlights, notes, bookmarks, scratchpads (and images pasted into them) and progress live in IndexedDB.
 - **Publishing is opt-in, per book.** "Publish for agents" uploads only the parsed chapter HTML and the book's metadata. The PDF and your annotations never leave the browser. The server sanitizes everything it stores.
 
-## Every zreader feature
+## zreader features
 
 | Reader (`zreader/react`) | Agent layer (`zreader/agent`, `zreader/plugins/agent`, `zreader/agent/react`) |
 | --- | --- |
@@ -15,9 +15,14 @@ Upload a PDF, read it as chapters, and publish it so AI agents can read it too.
 | Bookmarks, reading progress, resume | `llmsTxt({ full, root })`: `/llms.txt`, `/llms-full.txt`, `/books/llms.txt`, `/books/llms-full.txt` |
 | Scratchpad: chapter, book and global | `notFound()`: 404s that list valid book and chapter ids |
 | Themes (light, sepia, dark), type settings | `cors()`: `Access-Control-Allow-Origin: *` and preflights |
-| JSON backup and restore | `mcp()`: MCP server at `POST /books/mcp` (list_books, get_book, get_chapter, search) |
+| Scratchpad math: `$…$` and `$$…$$` with KaTeX | |
+| Runnable Python and JavaScript in scratchpads | |
+| Images pasted into notes and scratchpads | |
+| JSON backup and restore, images included | `mcp()`: MCP server at `POST /books/mcp` (list_books, get_book, get_chapter, search) |
 | Contents / highlights / bookmarks sheet | `<CopyReference markdown />`: Copy reference, Open in ChatGPT / Claude / Grok |
 | | `<MarkdownAlternate />`: `<link rel="alternate" type="text/markdown">` per chapter |
+
+Scratchpad code runs in a sandboxed iframe with no access to your notes or the internet. The first Python run downloads Pyodide (about 10 MB) from cdn.jsdelivr.net.
 
 The shelf and its plugins are declared in `src/reader.config.ts`.
 
